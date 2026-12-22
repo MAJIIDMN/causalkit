@@ -270,6 +270,7 @@ The demo data is simulated in memory with a fixed seed. Hillstrom's file is down
 - `omitted_variable` describes a linear regression with one common effect. Its estimate can differ from `aipw`.
 - Intervals for uplift metrics and profit cover the luck of the held-out rows, not of the training rows.
 - Rows are treated as independent. Repeated rows per customer, or customers who influence each other, make every interval too narrow.
+- `plugins:` imports Python modules, so run only configs you trust.
 - The simulated results test the code. They say nothing about your campaign.
 
 ## Development

@@ -117,7 +117,7 @@ Sensitivity uses the E-value of [VanderWeele and Ding 2017](https://doi.org/10.7
 |---|---|
 | Broken randomisation or logging | Chi-square test on the arm sizes at p < 0.001; the warning comes before the result |
 | Arms that hardly overlap | Propensity histogram, share of clipped rows and effective sample size per arm |
-| Uplift metrics on confounded rows | Balance check on the held-out rows; the report names the covariates and the setting that fixes it |
+| Uplift metrics on confounded rows | Balance check on the held-out rows, for differences above 0.1 SD that chance does not explain; the report names the covariates and the setting that fixes it |
 | Outcome model of the wrong shape | `aipw` stays close to the truth, and `causalkit coverage` shows the damage to `regression` |
 | Hidden confounder | Cannot be detected. The sensitivity section says how strong it must be |
 | Covariate changed by the treatment | Cannot be detected. The README warns about it |

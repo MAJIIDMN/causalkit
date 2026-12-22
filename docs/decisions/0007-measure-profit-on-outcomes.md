@@ -13,5 +13,5 @@ Profit is measured on held-out outcomes, with an interval. The table lists every
 ## Consequences
 
 - A model with inflated predictions cannot inflate its own profit.
-- Intervals are wide on small held-out sets, which is honest.
+- Intervals are wide on small held-out sets.
 - Choosing and confirming a policy takes a second dataset or campaign.
