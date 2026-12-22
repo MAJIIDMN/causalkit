@@ -18,8 +18,8 @@ from causalkit.core.registry import CATE, EXPERIMENTS, METRICS, SENSITIVITY
 from causalkit.core.schema import CausalData
 from causalkit.data.load import load_data
 from causalkit.metrics import Ranking, bootstrap_intervals, gain_table
-from causalkit.nuisance import Nuisances
-from causalkit.overlap import IMBALANCED, balance_table, overlap_report
+from causalkit.nuisance import Nuisances, inverse_propensity
+from causalkit.overlap import imbalanced, overlap_report
 from causalkit.policy import policy_table
 
 SECTIONS = ("experiment", "estimate", "uplift", "sensitivity")
@@ -100,9 +100,7 @@ def _uplift(data: CausalData, config: AnalysisConfig) -> dict[str, Any]:
     weights = None
     if uplift.weighting == "ipw":
         model = nuisances.propensity_model().fit(train.frame, train.t)
-        e = nuisances.clip(model.predict(test.frame))
-        weights = np.where(test.t == 1, 1 / e, 1 / (1 - e))
-    balance = balance_table(test, np.ones(len(test)) if weights is None else weights)
+        weights = inverse_propensity(test.t, nuisances.clip(model.predict(test.frame)))
 
     rankings = {
         spec.label: Ranking(
@@ -135,7 +133,7 @@ def _uplift(data: CausalData, config: AnalysisConfig) -> dict[str, Any]:
             "train_rows": len(train),
             "test_rows": len(test),
             "weighting": uplift.weighting,
-            "imbalanced": [r["covariate"] for r in balance if abs(r["weighted"]) > IMBALANCED],
+            "imbalanced": imbalanced(test, np.ones(len(test)) if weights is None else weights),
             "learners": learners,
         }
     }

@@ -90,6 +90,12 @@ def test_e_value_stage_on_both_outcome_types(sim):
     assert result["risk_ratio_ci"][0] == pytest.approx(np.exp(0.91 - 0.178))
 
 
+def test_e_value_is_left_out_without_a_positive_control_risk(sim):
+    stage = SENSITIVITY.create({"impl": "e_value"})
+    result = stage.assess(sim(n=500, outcome="binary"), {"aipw": Effect(0.02, 0.01, -0.001)})
+    assert result["e_value"] is None
+
+
 def test_e_value_needs_a_known_estimator_label(sim):
     stage = SENSITIVITY.create({"impl": "e_value", "estimator": "nope"})
     with pytest.raises(ValueError, match="nope"):

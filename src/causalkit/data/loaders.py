@@ -6,6 +6,8 @@ import gzip
 import hashlib
 import os
 import urllib.request
+from http.client import HTTPException
+from importlib.util import find_spec
 from pathlib import Path
 from typing import Literal
 
@@ -54,6 +56,8 @@ class CsvDataset:
         path, arms = self.params.path, self.params.arms
         if not path.exists():
             raise FileNotFoundError(f"{path} not found")
+        if path.suffix == ".parquet" and find_spec("pyarrow") is None:
+            raise ImportError("reading Parquet needs the parquet extra: uv sync --extra parquet")
         frame = pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path)
         return pick_arms(frame, arms, self.schema.treatment) if arms else frame
 
@@ -98,7 +102,7 @@ def fetch_hillstrom(path: Path, sources: list[tuple[str, str, str]] = HILLSTROM_
         try:
             with urllib.request.urlopen(url, timeout=60) as response:
                 content = response.read(MAX_DOWNLOAD + 1)
-        except OSError as e:
+        except (OSError, HTTPException) as e:
             failures.append(f"{url}: {e}")
             continue
         if _sha256(content) != download_hash:

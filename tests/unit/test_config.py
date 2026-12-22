@@ -25,6 +25,10 @@ def test_two_entries_cannot_share_a_label():
         AnalysisConfig.model_validate(BASE | {"ate": ["naive", "naive"]})
     with pytest.raises(ValidationError, match="same name twice"):
         AnalysisConfig.model_validate(BASE | {"uplift": {"learners": ["t", "t"]}})
+    with pytest.raises(ValidationError, match="same name twice"):
+        costs = {"cost_per_contact": 1, "value_per_outcome": 2}
+        policy = {"costs": costs, "rules": ["top_k", "top_k"]}
+        AnalysisConfig.model_validate(BASE | {"policy": policy})
 
 
 @pytest.mark.parametrize("name", ["../up", "a/b", "", ".."])

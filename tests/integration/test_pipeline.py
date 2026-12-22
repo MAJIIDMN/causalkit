@@ -59,6 +59,16 @@ def test_unweighted_rankings_on_confounded_data_carry_a_warning():
     assert "x1" not in weighted["uplift"]["imbalanced"]
 
 
+def test_small_clean_experiments_raise_no_imbalance_alarm():
+    """With 100 rows per arm, chance alone moves covariates past the 0.1 rule of thumb."""
+    quick = {"learners": ["random"], "metrics": ["qini"], "bootstrap": 0}
+    alarms = 0
+    for seed in range(10):
+        cfg = config("sim-rct", dataset={"n": 400, "seed": seed}, uplift=quick)
+        alarms += bool(run(cfg, ["uplift"])["uplift"]["imbalanced"])
+    assert alarms <= 1
+
+
 def test_a_project_can_plug_in_its_own_estimator():
     cfg = config(
         "sim-observational", plugins=["tests.plugin_example"], ate=["naive", "trimmed_ipw"]

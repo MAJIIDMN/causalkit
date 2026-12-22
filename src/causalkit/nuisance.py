@@ -14,6 +14,10 @@ from causalkit.core.schema import CausalData
 from causalkit.models import Expectation
 
 
+def inverse_propensity(t: np.ndarray, propensity: np.ndarray) -> np.ndarray:
+    return np.where(t == 1, 1 / propensity, 1 / (1 - propensity))
+
+
 class Nuisances:
     """Every prediction for a row comes from models that did not see that row.
 
@@ -71,7 +75,7 @@ class Nuisances:
     @cached_property
     def weights(self) -> np.ndarray:
         """Inverse probability of the arm each row is in."""
-        return np.where(self.data.t == 1, 1 / self.propensity, 1 / (1 - self.propensity))
+        return inverse_propensity(self.data.t, self.propensity)
 
     @cached_property
     def outcomes(self) -> tuple[np.ndarray, np.ndarray]:

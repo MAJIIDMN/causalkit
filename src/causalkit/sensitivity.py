@@ -44,6 +44,9 @@ class EValue:
         if label not in effects:
             raise ValueError(f"e_value: no estimate named {label!r}, have {list(effects)}")
         effect = effects[label]
+        if data.binary_outcome and effect.control_mean <= 0:
+            # Weighted and doubly robust estimates of a rare outcome's risk can fall below zero.
+            return {"estimator": label, "e_value": None}
         if data.binary_outcome:
             ratios = [
                 (effect.control_mean + d) / effect.control_mean

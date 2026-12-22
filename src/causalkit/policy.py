@@ -8,7 +8,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from causalkit.config import CostModel
-from causalkit.core.effects import contrast
+from causalkit.core.effects import comparable, contrast
 from causalkit.core.registry import POLICIES
 from causalkit.metrics import Ranking
 
@@ -91,13 +91,13 @@ def policy_value(chance: np.ndarray, ranking: Ranking, costs: CostModel) -> dict
     if ranking.true_effect is not None:
         gain = float(chance @ ranking.true_effect)
         out["true_profit"] = gain * costs.value_per_outcome - contacts * costs.cost_per_contact
-    nothing = {"effect_per_contact": None, "profit": None, "profit_ci": None, "roi": None}
+    unknown = {"effect_per_contact": None, "profit": None, "profit_ci": None, "roi": None}
     if contacts == 0:
-        return out | nothing | {"profit": 0.0, "profit_ci": [0.0, 0.0]}
+        return out | unknown | {"profit": 0.0, "profit_ci": [0.0, 0.0]}
     rows = np.flatnonzero(chance > 0)
     y, t = ranking.y[rows], ranking.t[rows]
-    if min(t.sum(), (1 - t).sum()) < 2:
-        return out | nothing
+    if not comparable(t):
+        return out | unknown
     base = np.ones(n) if ranking.weights is None else ranking.weights
     effect = contrast(y, t, (base * chance)[rows])
 

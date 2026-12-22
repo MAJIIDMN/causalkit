@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from yaml import YAMLError
 
 from causalkit.core.registry import REGISTRIES
 
@@ -29,7 +30,7 @@ def _clean_errors() -> Iterator[None]:
     """Problems with the config or the data end in one line, not a traceback."""
     try:
         yield
-    except (ValueError, KeyError, OSError) as e:
+    except (ValueError, KeyError, OSError, ImportError, YAMLError) as e:
         message = e.args[0] if isinstance(e, KeyError) and e.args else e
         typer.echo(f"error: {message}", err=True)
         raise typer.Exit(1) from e

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, field_validator
 
 from causalkit.core.registry import StageSpec
 from causalkit.core.schema import DataSchema
@@ -30,7 +30,19 @@ def _spec_list(items: Any) -> Any:
 
 
 Spec = Annotated[StageSpec, BeforeValidator(_spec)]
-SpecList = Annotated[list[StageSpec], BeforeValidator(_spec_list)]
+
+
+def _distinct_labels(items: list[StageSpec]) -> list[StageSpec]:
+    labels = [s.label for s in items]
+    dupes = sorted({x for x in labels if labels.count(x) > 1})
+    if dupes:
+        raise ValueError(f"these would report under the same name twice: {dupes}")
+    if not items:
+        raise ValueError("list at least one implementation")
+    return items
+
+
+SpecList = Annotated[list[StageSpec], BeforeValidator(_spec_list), AfterValidator(_distinct_labels)]
 
 
 def specs(*names: str) -> list[StageSpec]:
@@ -97,28 +109,6 @@ class AnalysisConfig(_Strict):
             except ImportError as e:
                 raise ValueError(f"Cannot import plugin {module!r}: {e}") from e
         return modules
-
-    @field_validator("ate", "sensitivity")
-    @classmethod
-    def _distinct(cls, items: list[StageSpec]) -> list[StageSpec]:
-        return _distinct_labels(items)
-
-    @field_validator("uplift")
-    @classmethod
-    def _distinct_uplift(cls, uplift: UpliftConfig) -> UpliftConfig:
-        _distinct_labels(uplift.learners)
-        _distinct_labels(uplift.metrics)
-        return uplift
-
-
-def _distinct_labels(items: list[StageSpec]) -> list[StageSpec]:
-    labels = [s.label for s in items]
-    dupes = sorted({x for x in labels if labels.count(x) > 1})
-    if dupes:
-        raise ValueError(f"these would report under the same name twice: {dupes}")
-    if not items:
-        raise ValueError("list at least one implementation")
-    return items
 
 
 def parse_overrides(items: list[str] | None) -> dict[str, Any]:

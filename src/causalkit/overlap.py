@@ -43,6 +43,13 @@ def balance_table(data: CausalData, weights: np.ndarray) -> list[dict[str, Any]]
     return rows
 
 
+def imbalanced(data: CausalData, weights: np.ndarray) -> list[str]:
+    """Covariates that differ by more than the rule of thumb and more than chance explains."""
+    chance = np.sqrt(1 / (data.t == 1).sum() + 1 / (data.t == 0).sum())
+    limit = max(IMBALANCED, 3 * chance)
+    return [r["covariate"] for r in balance_table(data, weights) if abs(r["weighted"]) > limit]
+
+
 def overlap_report(nuisances: Nuisances, bins: int = 10) -> dict[str, Any]:
     data, e = nuisances.data, nuisances.raw_propensity
     clip = nuisances.config.clip

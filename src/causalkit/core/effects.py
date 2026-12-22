@@ -32,13 +32,19 @@ class Effect:
         return float(2 * stats.t.sf(abs(self.estimate / self.se), self.df))
 
 
+def comparable(t: np.ndarray) -> bool:
+    """Whether both arms have the 2 rows a contrast needs."""
+    treated = int((t == 1).sum())
+    return min(treated, len(t) - treated) >= 2
+
+
 def contrast(y: np.ndarray, t: np.ndarray, weights: np.ndarray | None = None) -> Effect:
     """Treated mean minus control mean: Welch without weights, normalised (Hajek) with them.
 
     The weighted standard error treats the weights as known.
     """
     treated = t == 1
-    if treated.sum() < 2 or (~treated).sum() < 2:
+    if not comparable(t):
         raise ValueError("a contrast needs at least 2 rows in each arm")
     if weights is None:
         y1, y0 = y[treated], y[~treated]

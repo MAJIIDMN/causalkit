@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
-from causalkit.core.effects import contrast
+from causalkit.core.effects import comparable, contrast
 from causalkit.core.registry import METRICS
 
 
@@ -89,7 +89,7 @@ class Ranking:
 
 def observed_effect(ranking: Ranking) -> float | None:
     """Treated minus control among these rows; None with fewer than 2 rows in an arm."""
-    if min(ranking.t.sum(), (1 - ranking.t).sum()) < 2:
+    if not comparable(ranking.t):
         return None
     return contrast(ranking.y, ranking.t, ranking.weights).estimate
 

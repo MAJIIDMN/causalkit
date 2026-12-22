@@ -68,7 +68,9 @@ def test_simulated_data_round_trips_through_csv(tmp_path):
 
 
 def test_user_mistakes_end_in_one_line(tmp_path):
+    (tmp_path / "broken.yaml").write_text("name: [oops\n")
     for args in [
+        ("estimate", "-c", tmp_path / "broken.yaml"),
         ("estimate", "-c", tmp_path / "missing.yaml"),
         ("estimate", "-c", "configs/sim-rct.yaml", "-o", "dataset.impl=nope"),
         ("estimate", "-c", "configs/sim-rct.yaml", "-o", "schema.outcome=nope"),

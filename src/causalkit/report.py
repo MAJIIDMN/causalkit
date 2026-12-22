@@ -214,6 +214,8 @@ def _sensitivity(results: dict[str, dict[str, Any]]) -> str:
 
 
 def _e_value(r: dict[str, Any]) -> str:
+    if r["e_value"] is None:
+        return f"E-value of `{r['estimator']}`: n/a, the estimated control risk is not positive.\n"
     return (
         f"E-value of `{r['estimator']}`: {r['e_value']:.2f}, and {r['e_value_ci']:.2f} for the "
         f"interval's end nearest to no effect. A hidden confounder needs at least this risk ratio "
