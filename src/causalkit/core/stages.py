@@ -73,3 +73,9 @@ class Policy(Protocol):
     def choose(self, effects: np.ndarray, costs: CostModel) -> np.ndarray:
         """Probability of treating each row, usually 0 or 1."""
         ...
+
+
+class Sensitivity(Protocol):
+    def assess(self, data: CausalData, effects: dict[str, Effect]) -> dict[str, Any]:
+        """JSON-ready summary; `effects` holds the ATE estimates by label."""
+        ...
