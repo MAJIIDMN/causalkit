@@ -1,4 +1,4 @@
 """Imports every built-in implementation module so each registers itself."""
 
-from causalkit import experiment, models  # noqa: F401
+from causalkit import ate, experiment, models  # noqa: F401
 from causalkit.data import loaders, semisynthetic, simulate  # noqa: F401

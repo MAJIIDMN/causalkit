@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import numpy as np
 import pandas as pd
 
+from causalkit.core.effects import Effect
 from causalkit.core.schema import CausalData
+
+if TYPE_CHECKING:
+    from causalkit.nuisance import Nuisances
 
 
 class Dataset(Protocol):
@@ -35,4 +39,10 @@ class Outcome(Protocol):
 
     def predict(self, x: pd.DataFrame) -> np.ndarray:
         """Expected outcome per row: a mean, or a probability for a 0/1 outcome."""
+        ...
+
+
+class AteEstimator(Protocol):
+    def estimate(self, nuisances: Nuisances) -> Effect:
+        """Average effect for the rows in `nuisances.data`."""
         ...

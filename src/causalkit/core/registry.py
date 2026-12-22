@@ -66,6 +66,9 @@ class Registry(Generic[T]):
         doc = (self._lookup(name)[0].__doc__ or "").strip()
         return doc.splitlines()[0] if doc else ""
 
+    def accepts(self, name: str, param: str) -> bool:
+        return param in self._lookup(name)[1].model_fields
+
     def create(self, spec: StageSpec | dict[str, Any], **deps: Any) -> T:
         spec = spec if isinstance(spec, StageSpec) else StageSpec.model_validate(spec)
         factory, params_model = self._lookup(spec.impl)
