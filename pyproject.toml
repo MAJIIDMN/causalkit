@@ -1,6 +1,6 @@
 [project]
 name = "causalkit"
-version = "0.0.0"
+version = "0.1.0"
 description = "Treatment effects, uplift models and targeting policies, checked against data with a known truth."
 readme = "README.md"
 license = "MIT"

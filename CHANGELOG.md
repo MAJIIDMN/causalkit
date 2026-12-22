@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
+First release.
+
 ### Added
 
 - One YAML config per analysis, with a registry per stage, `extends:`, `-o key.path=value`
@@ -30,4 +34,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `causalkit run` writes every section to one Markdown report with `metrics.json` and the resolved
   config.
 
-[Unreleased]: https://github.com/MAJIIDMN/causalkit/commits/main
+[Unreleased]: https://github.com/MAJIIDMN/causalkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/MAJIIDMN/causalkit/releases/tag/v0.1.0
