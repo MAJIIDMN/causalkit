@@ -16,7 +16,8 @@ def config(schema, ate, nuisance=None, **dataset) -> AnalysisConfig:
         dataset=StageSpec(impl="simulator", **dataset),
         schema=schema,
         ate=specs(*ate),
-        nuisance=nuisance or NuisanceConfig(),
+        # Three folds instead of five: 40% fewer fits, same estimators.
+        nuisance=nuisance or NuisanceConfig(folds=3),
     )
 
 
@@ -77,7 +78,7 @@ def test_aipw_survives_a_wrong_propensity_model(schema):
     setup = config(
         schema,
         ["ipw", "aipw"],
-        nuisance=NuisanceConfig(propensity="constant"),
+        nuisance=NuisanceConfig(propensity="constant", folds=3),
         n=1000,
         effect=0.5,
         confounding=1.0,

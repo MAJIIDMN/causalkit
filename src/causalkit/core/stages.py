@@ -11,6 +11,7 @@ from causalkit.core.effects import Effect
 from causalkit.core.schema import CausalData
 
 if TYPE_CHECKING:
+    from causalkit.metrics import Ranking
     from causalkit.nuisance import Nuisances
 
 
@@ -55,4 +56,10 @@ class CateLearner(Protocol):
 
     def predict(self, x: pd.DataFrame) -> np.ndarray:
         """Expected effect of treatment per row, in units of the outcome."""
+        ...
+
+
+class Metric(Protocol):
+    def __call__(self, ranking: Ranking) -> float | None:
+        """Quality of an effect ranking on held-out rows; None when it does not apply."""
         ...

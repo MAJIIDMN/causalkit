@@ -107,6 +107,7 @@ class XLearner:
         self.from_control = nuisances.outcome_model(second, binary=False).fit(
             x0, outcomes.treated.predict(x0) - data.y[~treated]
         )
+        # Only a blending weight: any value in [0, 1] is valid, so `x` alone is enough here.
         self.weight = nuisances.outcome_model(p.model, binary=True).fit(data.x, data.t)
         return self
 
