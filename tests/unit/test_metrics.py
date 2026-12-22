@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from causalkit.core.registry import METRICS
-from causalkit.metrics import Ranking, bootstrap_interval, gain_table
+from causalkit.metrics import Ranking, bootstrap_intervals, gain_table
 
 # Best to worst: treated 1, control 0, treated 1, control 1, treated 0, control 0.
 SMALL = Ranking(
@@ -54,9 +54,9 @@ def test_the_true_effect_ranks_better_than_noise(sim):
     data = sim(n=10_000, effect=0.2, heterogeneity=1.0)
     noise = np.random.default_rng(1).random(len(data))
     good, bad = (Ranking(s, data.y, data.t) for s in (data.true_effect, noise))
-    qini = METRICS.create({"impl": "qini"})
-    assert bootstrap_interval(qini, good, 50)[0] > 0
-    low, high = bootstrap_interval(qini, bad, 50)
+    metrics = {"qini": METRICS.create({"impl": "qini"})}
+    assert bootstrap_intervals(metrics, good, 50)["qini"][0] > 0
+    low, high = bootstrap_intervals(metrics, bad, 50)["qini"]
     assert low < 0 < high
     assert value(good, "uplift_at_k", k=0.2) == pytest.approx(1.6, abs=0.2)
 

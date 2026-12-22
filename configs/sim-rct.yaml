@@ -1,0 +1,17 @@
+name: sim-rct
+description: A simulated A/B test on a conversion rate, where the plain difference is already right.
+dataset:
+  impl: simulator
+  n: 20000
+  outcome: binary
+  base_rate: 0.12
+  effect: 0.02
+  seed: 0
+schema:
+  treatment: treatment
+  outcome: outcome
+  numeric: [x1, x2, x3, x4, x5]
+  categorical: [segment]
+  true_effect: true_effect
+experiment: {impl: diff_in_means, treated_share: 0.5}
+nuisance: {propensity: constant}

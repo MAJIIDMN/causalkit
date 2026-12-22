@@ -1,0 +1,29 @@
+name: uplift
+description: >-
+  A simulated campaign experiment. The effect on conversion differs between customers and is negative
+  for some of them, so contacting everybody wastes money.
+dataset:
+  impl: simulator
+  n: 20000
+  outcome: binary
+  base_rate: 0.2
+  effect: 0.03
+  heterogeneity: 0.08
+  seed: 0
+schema:
+  treatment: treatment
+  outcome: outcome
+  numeric: [x1, x2, x3, x4, x5]
+  categorical: [segment]
+  true_effect: true_effect
+nuisance:
+  propensity: constant
+  outcome: {impl: hgb, max_iter: 60, min_samples_leaf: 200}
+uplift:
+  test_size: 0.5
+  learners: [random, s, t, x, dr]
+  metrics: [qini, auuc, {impl: uplift_at_k, k: 0.3}, pehe]
+  bootstrap: 200
+policy:
+  costs: {cost_per_contact: 1, value_per_outcome: 25}
+  rules: [treat_none, treat_all, {impl: random, share: 0.3}, {impl: top_k, share: 0.3}, profit]

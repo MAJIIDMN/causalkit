@@ -104,8 +104,10 @@ def benchmark_bounds(r2_treatment: float, r2_outcome: float, times: float) -> tu
     None when no confounder can be that strong.
     """
     treatment = times * r2_treatment / (1 - r2_treatment)
+    if treatment >= 1:
+        return None
     shared = (times * r2_treatment**2) / ((1 - times * r2_treatment) * (1 - r2_treatment))
-    if treatment >= 1 or not 0 <= shared < 1:
+    if shared >= 1:
         return None
     outcome = ((np.sqrt(times) + np.sqrt(shared)) / np.sqrt(1 - shared)) ** 2
     return treatment, float(min(1.0, outcome * r2_outcome / (1 - r2_outcome)))

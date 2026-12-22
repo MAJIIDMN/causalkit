@@ -1,0 +1,17 @@
+name: hillstrom-womens
+description: >-
+  Hillstrom's 2008 email experiment, women's email against no email, outcome = visited the site
+  within two weeks. Needs the network once, to download 4 MB.
+dataset: {impl: hillstrom, arm: womens}
+schema:
+  treatment: treatment
+  outcome: visit
+  numeric: [recency, history, mens, womens, newbie]
+  categorical: [zip_code, channel]
+nuisance:
+  propensity: constant
+  outcome: {impl: hgb, max_iter: 60, min_samples_leaf: 200}
+uplift:
+  test_size: 0.5
+  learners: [random, s, t, x, dr]
+  metrics: [qini, qini_normalized, auuc, {impl: uplift_at_k, k: 0.3}]

@@ -23,3 +23,5 @@ jobs:
         run: make lint
       - name: Test
         run: make test
+      - name: Offline demo (no network, no key)
+        run: make demo

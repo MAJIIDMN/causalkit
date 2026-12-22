@@ -1,0 +1,21 @@
+name: sim-observational
+description: >-
+  Simulated observational data. x1 and x2 raise both the chance of treatment and the outcome, so the
+  plain difference is far too high.
+dataset:
+  impl: simulator
+  n: 10000
+  effect: 0.5
+  heterogeneity: 0.3
+  confounding: 1.0
+  nonlinearity: 0.3
+  treatment_rate: 0.3
+  seed: 0
+schema:
+  treatment: treatment
+  outcome: outcome
+  numeric: [x1, x2, x3, x4, x5]
+  categorical: [segment]
+  true_effect: true_effect
+ate: [naive, regression, ipw, aipw]
+sensitivity: [e_value, omitted_variable]

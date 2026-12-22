@@ -147,22 +147,29 @@ def pehe(params) -> Callable[[Ranking], float | None]:
     return score
 
 
-def bootstrap_interval(
-    metric: Callable[[Ranking], float | None], ranking: Ranking, resamples: int, seed: int = 0
-) -> list[float] | None:
-    """95% percentile interval over resampled rows, for a fixed model.
+def bootstrap_intervals(
+    metrics: dict[str, Callable[[Ranking], float | None]],
+    ranking: Ranking,
+    resamples: int,
+    seed: int = 0,
+) -> dict[str, list[float] | None]:
+    """95% percentile interval per metric over the same resampled rows, for a fixed model.
 
-    It covers the luck of the test rows, not of the training rows.
+    They cover the luck of the test rows, not of the training rows.
     """
     rng = np.random.default_rng(seed)
     arms = [np.flatnonzero(ranking.t == arm) for arm in (0, 1)]
-    draws = []
+    draws: dict[str, list[float]] = {name: [] for name in metrics}
     for _ in range(resamples):
-        rows = np.concatenate([rng.choice(arm, len(arm)) for arm in arms])
-        value = metric(ranking.take(rows))
-        if value is not None:
-            draws.append(value)
-    return [float(q) for q in np.quantile(draws, [0.025, 0.975])] if draws else None
+        sample = ranking.take(np.concatenate([rng.choice(arm, len(arm)) for arm in arms]))
+        for name, metric in metrics.items():
+            value = metric(sample)
+            if value is not None:
+                draws[name].append(value)
+    return {
+        name: [float(q) for q in np.quantile(values, [0.025, 0.975])] if values else None
+        for name, values in draws.items()
+    }
 
 
 def gain_table(ranking: Ranking, groups: int = 10) -> list[dict[str, Any]]:

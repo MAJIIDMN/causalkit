@@ -53,6 +53,7 @@ def test_darfur_adjusted_estimate_for_a_confounder_like_female():
 
 def test_an_impossible_benchmark_is_left_out():
     assert benchmark_bounds(0.4, 0.2, times=3) is None
+    assert benchmark_bounds(0.5, 0.2, times=2) is None
 
 
 def test_true_hidden_confounder_is_flagged_by_the_benchmark(sim):
