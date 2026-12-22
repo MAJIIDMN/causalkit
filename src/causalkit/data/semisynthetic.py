@@ -9,15 +9,13 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 from scipy.special import logit
 from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from causalkit.core.registry import DATASETS, StageSpec
 from causalkit.core.schema import DataSchema
 from causalkit.data.simulate import treatment_probability
 from causalkit.data.validate import validate
+from causalkit.models import linear_encoder
 
 
 class SemiSyntheticParams(BaseModel):
@@ -38,16 +36,8 @@ class SemiSyntheticParams(BaseModel):
 
 
 def _encoder(schema: DataSchema, columns: list[str]) -> ColumnTransformer:
-    numeric = make_pipeline(SimpleImputer(strategy="median"), StandardScaler())
-    return ColumnTransformer(
-        [
-            ("num", numeric, [c for c in schema.numeric if c in columns]),
-            (
-                "cat",
-                OneHotEncoder(sparse_output=False),
-                [c for c in schema.categorical if c in columns],
-            ),
-        ]
+    return linear_encoder(
+        [c for c in schema.numeric if c in columns], [c for c in schema.categorical if c in columns]
     )
 
 
