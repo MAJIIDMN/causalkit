@@ -11,6 +11,7 @@ from causalkit.core.effects import Effect
 from causalkit.core.schema import CausalData
 
 if TYPE_CHECKING:
+    from causalkit.config import CostModel
     from causalkit.metrics import Ranking
     from causalkit.nuisance import Nuisances
 
@@ -62,4 +63,13 @@ class CateLearner(Protocol):
 class Metric(Protocol):
     def __call__(self, ranking: Ranking) -> float | None:
         """Quality of an effect ranking on held-out rows; None when it does not apply."""
+        ...
+
+
+class Policy(Protocol):
+    uses_effects: bool
+    """False when the choice ignores the predictions, so it is reported once, not per learner."""
+
+    def choose(self, effects: np.ndarray, costs: CostModel) -> np.ndarray:
+        """Probability of treating each row, usually 0 or 1."""
         ...
