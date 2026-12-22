@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from functools import cached_property
 
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
 
 from causalkit.config import NuisanceConfig
-from causalkit.core.registry import OUTCOMES, PROPENSITY
+from causalkit.core.registry import OUTCOMES, PROPENSITY, StageSpec
 from causalkit.core.schema import CausalData
 from causalkit.models import Expectation
 
@@ -33,6 +33,10 @@ class Nuisances:
     def on(self, data: CausalData) -> Nuisances:
         """The same models for other rows, not fitted yet."""
         return Nuisances(data, self.config, self.seed)
+
+    def with_outcome(self, spec: StageSpec) -> Nuisances:
+        """The same rows with another outcome model, not fitted yet."""
+        return Nuisances(self.data, self.config.model_copy(update={"outcome": spec}), self.seed)
 
     def propensity_model(self):
         """Unfitted propensity model."""
@@ -77,17 +81,23 @@ class Nuisances:
         for train, test in self._folds():
             for arm in (0, 1):
                 rows = train[data.t[train] == arm]
-                model = self._outcome_model().fit(data.x.iloc[rows], data.y[rows])
+                model = self.outcome_model().fit(data.x.iloc[rows], data.y[rows])
                 out[arm, test] = model.predict(data.x.iloc[test])
         return out[0], out[1]
 
-    def _outcome_model(self) -> Expectation:
+    def outcome_model(
+        self, spec: StageSpec | None = None, binary: bool | None = None, extra: Sequence[str] = ()
+    ) -> Expectation:
+        """Unfitted regression on the covariates, plus `extra` numeric columns.
+
+        Defaults to the configured outcome model and the type of the outcome column.
+        """
         schema = self.data.schema
         return OUTCOMES.create(
-            self.config.outcome,
-            numeric=schema.numeric,
+            spec or self.config.outcome,
+            numeric=[*schema.numeric, *extra],
             categorical=schema.categorical,
-            binary=self.data.binary_outcome,
+            binary=self.data.binary_outcome if binary is None else binary,
             seed=self.seed,
         )
 

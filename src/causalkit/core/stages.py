@@ -46,3 +46,13 @@ class AteEstimator(Protocol):
     def estimate(self, nuisances: Nuisances) -> Effect:
         """Average effect for the rows in `nuisances.data`."""
         ...
+
+
+class CateLearner(Protocol):
+    def fit(self, nuisances: Nuisances) -> CateLearner:
+        """Learn from the training rows in `nuisances.data`."""
+        ...
+
+    def predict(self, x: pd.DataFrame) -> np.ndarray:
+        """Expected effect of treatment per row, in units of the outcome."""
+        ...
